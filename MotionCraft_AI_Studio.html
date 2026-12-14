@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MotionCraft AI — Script-to-Motion Graphics Video Studio</title>
+  <style>
+    :root {
+      --bg-0: #070a12;
+      --bg-1: #0e1422;
+      --bg-2: #151d30;
+      --bg-3: #1d2842;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --danger: #f43f5e;
+      --warn: #f59e0b;
+      --success: #10b981;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #101b33 0%, var(--bg-0) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: rgba(7, 10, 18, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .segmented button.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s, border-color 0.2s, opacity 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--bg-3); border-color: rgba(148, 163, 184, 0.35); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(14, 165, 233, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr 310px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .stage-panel { order: -1; }
+    }
+
+    .card {
+      background: rgba(14, 20, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 155px;
+      line-height: 1.5;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Stage */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .canvas-shell {
+      position: relative;
+      background: #02040a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 430px;
+      overflow: hidden;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    #motionCanvas {
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      max-width: 100%;
+      max-height: 62vh;
+      height: auto;
+      width: auto;
+      background: #040812;
+      display: block;
+    }
+
+    .render-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      z-index: 20;
+      text-align: center;
+    }
+
+    .render-overlay.active { display: flex; }
+
+    .progress-track {
+      width: min(360px, 90%);
+      height: 10px;
+      background: var(--bg-3);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #818cf8, #10b981);
+      transition: width 0.12s linear;
+    }
+
+    /* Playback Bar */
+    .playback-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(14, 20, 34, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timecode {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: var(--bg-0);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .scrubber {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    /* Scene Timeline Strip */
+    .timeline-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .scene-pill {
+      flex: 0 0 155px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .scene-pill:hover { border-color: rgba(56, 189, 248, 0.45); }
+    .scene-pill.active {
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.18), rgba(99, 102, 241, 0.16));
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .scene-pill-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .scene-pill-title {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scene-pill-type {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Inspector Form */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      padding: 6px 0;
+    }
+
+    /* Export Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(3, 6, 14, 0.84);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(560px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-1);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal video {
+      width: 100%;
+      max-height: 44vh;
+      background: #000;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .meta-box {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .meta-box small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .meta-box strong {
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 520px) {
+      .modal-actions { grid-template-columns: 1fr; }
+    }
+
+    .hint-box {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    /* Clean Fullscreen Recording Mode */
+    body.clean-fs {
+      background: #000 !important;
+      overflow: hidden !important;
+    }
+
+    body.clean-fs .topbar,
+    body.clean-fs .left-panel,
+    body.clean-fs .right-panel,
+    body.clean-fs .playback-bar {
+      display: none !important;
+    }
+
+    body.clean-fs .workspace {
+      display: block !important;
+      padding: 0 !important;
+      max-width: none !important;
+      height: 100vh !important;
+    }
+
+    body.clean-fs .canvas-shell {
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      height: 100vh !important;
+      background: #000 !important;
+    }
+
+    body.clean-fs #motionCanvas {
+      max-height: 100vh !important;
+      max-width: 100vw !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .fs-exit-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 120;
+      display: none;
+      opacity: 0.25;
+      transition: opacity 0.2s;
+    }
+
+    .fs-exit-btn:hover { opacity: 1; }
+    body.clean-fs .fs-exit-btn { display: inline-flex; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 150;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">MC</div>
+      <div>
+        <h1>MotionCraft AI</h1>
+        <span>Script-to-Motion Graphics Video Studio • Offline Ready</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="segmented" aria-label="Aspect Ratio">
+        <button id="btnRatio916" class="active" onclick="setAspect('9:16')">9:16 Shorts</button>
+        <button id="btnRatio169" onclick="setAspect('16:9')">16:9 YouTube</button>
+      </div>
+      <button class="btn" onclick="enterCleanFullscreen()" title="Hide UI for clean screen recording">
+        ⛶ Clean Fullscreen
+      </button>
+      <button id="btnRender" class="btn btn-success" onclick="startVideoRender()">
+        ● Render &amp; Save Video
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Panel: Script Input -->
+    <section class="card left-panel">
+      <div class="card-header">
+        <span class="card-title">1. Script Input</span>
+        <span class="badge">EN / বাংলা / Banglish</span>
+      </div>
+
+      <div class="preset-row">
+        <button class="chip" onclick="loadPreset('gibraltar')">Gibraltar Strait (Ref)</button>
+        <button class="chip" onclick="loadPreset('padma')">Padma Bridge (Bangla)</button>
+        <button class="chip" onclick="loadPreset('bering')">Bering Strait Tunnel</button>
+      </div>
+
+      <textarea id="scriptInput" placeholder="Paste any documentary or explainer script here (each paragraph or sentence becomes a motion graphics scene)..."></textarea>
+
+      <button class="btn btn-primary" onclick="generateFromScript()" style="width:100%; padding:11px;">
+        ⚡ Generate Motion Graphics from Script
+      </button>
+
+      <div class="toggle-row">
+        <span>Kinetic Subtitles</span>
+        <input type="checkbox" id="toggleSubs" checked onchange="renderCurrentFrame()" />
+      </div>
+      <div class="toggle-row">
+        <span>Cinematic Sound Synth (during render)</span>
+        <input type="checkbox" id="toggleAudio" checked />
+      </div>
+
+      <div class="hint-box">
+        <strong>Tip:</strong> Put numbers like <code>14 km</code>, <code>900 m</code>, <code>$40B</code>, or keywords like <code>map</code>, <code>depth</code>, <code>drill</code>, <code>earthquake</code>, <code>cost</code> in your script — the engine automatically selects matching motion graphics templates!
+      </div>
+    </section>
+
+    <!-- Center Panel: Stage + Timeline -->
+    <section class="stage-panel">
+      <div class="canvas-shell">
+        <div class="canvas-wrapper">
+          <canvas id="motionCanvas" width="720" height="1280"></canvas>
+        </div>
+
+        <div id="renderOverlay" class="render-overlay">
+          <div style="font-size:18px; font-weight:800; color:#38bdf8;" id="renderTitle">Rendering Video...</div>
+          <div style="font-size:13px; color:#cbd5e1;" id="renderStatus">Preparing encoder...</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="renderProgressFill"></div>
+          </div>
+          <div style="font-size:12px; color:#94a3b8;" id="renderPercent">0%</div>
+          <button class="btn btn-danger" onclick="cancelRender()">Cancel Render</button>
+        </div>
+      </div>
+
+      <div class="playback-bar">
+        <input type="range" id="scrubber" class="scrubber" min="0" max="1000" value="0" oninput="scrubTo(this.value)" />
+        <div class="controls-row">
+          <div class="controls-left">
+            <button id="btnPlay" class="btn btn-primary" onclick="togglePlay()">▶ Play</button>
+            <button class="btn" onclick="restartVideo()">↺ Restart</button>
+            <span class="timecode" id="timecode">00:00.0 / 00:24.0</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted);" id="activeSceneInfo">Scene 1 / 6</div>
+        </div>
+
+        <div class="timeline-strip" id="timelineStrip"></div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live Scene Customizer -->
+    <section class="card right-panel">
+      <div class="card-header">
+        <span class="card-title">2. Scene Customizer</span>
+        <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="addNewScene()">+ Add Scene</button>
+      </div>
+
+      <div class="field">
+        <label>Visual Template</label>
+        <select id="editTemplate" onchange="updateSelectedScene()">
+          <option value="map_zoom">3D Satellite Map &amp; Distance Arc</option>
+          <option value="compare_bars">Comparison Scale &amp; Benchmark</option>
+          <option value="depth_cross">Underwater Depth Cross-Section</option>
+          <option value="tbm_drill">Seabed TBM Rock Drilling</option>
+          <option value="seismic_collapse">Seismic Fault &amp; Bridge Collapse</option>
+          <option value="verdict_card">Economic Cost &amp; Final Verdict</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Headline / Title</label>
+        <input type="text" id="editTitle" oninput="updateSelectedScene()" />
+      </div>
+
+      <div class="field">
+        <label>Subtitle / Narration Caption</label>
+        <textarea id="editCaption" style="min-height:76px;" oninput="updateSelectedScene()"></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Location A / Label 1</label>
+          <input type="text" id="editLabelA" oninput="updateSelectedScene()" />
+        </div>
+        <div class="field">
+          <label>Location B / Label 2</label>
+          <input type="text" id="editLabelB" oninput="updateSelectedScene()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Primary Metric</label>
+          <input type="text" id="editMetricA" oninput="updateSelectedScene()" />
+        </div>
+        <div class="field">
+          <label>Secondary Metric</label>
+          <input type="text" id="editMetricB" oninput="updateSelectedScene()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Duration (sec)</label>
+          <input type="number" id="editDuration" min="2" max="15" step="0.5" oninput="updateSelectedScene()" />
+        </div>
+        <div class="field">
+          <label>Accent Color</label>
+          <select id="editColor" onchange="updateSelectedScene()">
+            <option value="#38bdf8">Cyan Blue</option>
+            <option value="#f43f5e">Alert Red</option>
+            <option value="#f59e0b">Amber Gold</option>
+            <option value="#10b981">Emerald Green</option>
+            <option value="#a855f7">Violet Purple</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" onclick="deleteSelectedScene()" style="margin-top:4px;">
+        🗑 Delete Selected Scene
+      </button>
+    </section>
+  </main>
+
+  <button class="btn btn-danger fs-exit-btn" onclick="exitCleanFullscreen()">✕ Exit Fullscreen</button>
+
+  <!-- Export & Save Modal -->
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">Video Ready to Save</h2>
+          <span style="font-size:12px; color:var(--muted);">Verified rendered video blob — save directly to your device</span>
+        </div>
+        <button class="btn" onclick="closeExportModal()">✕</button>
+      </div>
+
+      <video id="exportPreview" controls playsinline></video>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <small>File Size</small>
+          <strong id="metaSize">0 MB</strong>
+        </div>
+        <div class="meta-box">
+          <small>Resolution</small>
+          <strong id="metaRes">720×1280</strong>
+        </div>
+        <div class="meta-box">
+          <small>Format</small>
+          <strong id="metaFmt">MP4</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <a id="directDownloadLink" class="btn btn-success" download="MotionCraft_Video.mp4" href="#">
+          ⬇ Download Video File
+        </a>
+        <button id="btnShareSave" class="btn btn-primary" onclick="shareOrSaveMobile()">
+          📤 Share / Save to Phone
+        </button>
+        <button class="btn" onclick="openExportInNewTab()">
+          ↗ Open in New Tab
+        </button>
+        <button class="btn" onclick="closeExportModal()">
+          Close
+        </button>
+      </div>
+
+      <div class="hint-box">
+        <strong>Android / Mobile Tip:</strong> If Chrome downloads the file into <em>Files &gt; Downloads</em>, you can also tap <strong>Share / Save to Phone</strong> or <strong>long-press the video preview above</strong> and tap <em>Download video</em> to save straight to your phone memory.
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. PRESETS & STATE
+    // =========================================================
+    const PRESETS = {
+      gibraltar: {
+        script: `Europe and Africa are separated by just 14 km at the Strait of Gibraltar between Spain and Morocco.\nWe already built the 50.5 km Channel Tunnel between UK and France and the 55 km Hong Kong-Zhuhai Bridge.\nSo why is there no bridge here? The ocean depth plunges to 900 meters, compared to just 75 meters in the English Channel.\nDrilling an underwater tunnel through unstable clay and fault-zone rock pushes modern TBM machines past safe pressure limits.\nWorse, Spain and Morocco sit directly on the colliding Eurasian and African tectonic plates, triggering violent earthquakes.\nWith estimated costs exceeding $40 Billion and extreme collapse risk, the Gibraltar crossing remains economically unfeasible.`,
+        scenes: [
+          {
+            template: 'map_zoom',
+            title: 'ONLY 14 KM APART',
+            caption: 'Europe & Africa are separated by just 14 km at the Strait of Gibraltar.',
+            labelA: 'SPAIN',
+            labelB: 'MOROCCO',
+            metricA: '14 KM',
+            metricB: 'Strait of Gibraltar',
+            duration: 4.5,
+            color: '#38bdf8'
+          },
+          {
+            template: 'compare_bars',
+            title: 'WE BUILT MUCH LONGER',
+            caption: 'The Channel Tunnel (50.5 km) and China Sea Bridge (55 km) are nearly 4x longer.',
+            labelA: 'Channel Tunnel',
+            labelB: 'Gibraltar Gap',
+            metricA: '50.5 KM',
+            metricB: '14 KM',
+            duration: 4.2,
+            color: '#10b981'
+          },
+          {
+            template: 'depth_cross',
+            title: 'EXTREME OCEAN DEPTH',
+            caption: 'The seabed plunges 900 meters deep — 12x deeper than the English Channel (75m).',
+            labelA: 'Gibraltar Depth',
+            labelB: 'English Channel',
+            metricA: '900 M',
+            metricB: '75 M',
+            duration: 4.8,
+            color: '#38bdf8'
+          },
+          {
+            template: 'tbm_drill',
+            title: 'HIGH-PRESSURE TUNNELING',
+            caption: 'Crushing water pressure and soft clay breccia overwhelm tunnel boring machines.',
+            labelA: 'Water Pressure',
+            labelB: 'Fault Clay Zone',
+            metricA: '90 BAR',
+            metricB: 'UNSTABLE',
+            duration: 4.4,
+            color: '#f59e0b'
+          },
+          {
+            template: 'seismic_collapse',
+            title: 'TECTONIC COLLISION ZONE',
+            caption: 'Eurasian & African plates collide right beneath the strait, causing severe quakes.',
+            labelA: 'Eurasian Plate',
+            labelB: 'African Plate',
+            metricA: '8.5 MAG',
+            metricB: 'FAULT LINE',
+            duration: 4.6,
+            color: '#f43f5e'
+          },
+          {
+            template: 'verdict_card',
+            title: 'ECONOMICALLY UNFEASIBLE',
+            caption: 'Over $40 Billion cost with extreme seismic risk makes the mega-project impossible today.',
+            labelA: 'Estimated Cost',
+            labelB: 'Risk Level',
+            metricA: '$40B+',
+            metricB: 'CRITICAL',
+            duration: 4.0,
+            color: '#f43f5e'
+          }
+        ]
+      },
+      padma: {
+        script: `পদ্মা নদীর ওপর ৬.১৫ কিলোমিটার দীর্ঘ পদ্মা সেতু বাংলাদেশের সবচেয়ে বড় প্রকৌশল বিস্ময়।\nএই নদীর গভীরতা ও তীব্র স্রোত আমাজনের পর বিশ্বের অন্যতম শক্তিশালী, যেখানে ১২০ মিটার গভীর পাইলিং করতে হয়েছে।\nপানির নিচে নরম পলিমাটির কারণে পৃথিবীর সবচেয়ে শক্তিশালী হ্যামার দিয়ে ড্রিলিং ও ফাউন্ডেশন বসানো হয়।\nশক্তিশালী ভূমিকম্প প্রতিরোধে ব্যবহার করা হয়েছে বিশেষ Friction Pendulum Bearing প্রযুক্তি।\nপ্রায় ৩০ হাজার কোটি টাকা ব্যয়ে তৈরি এই সেতু দক্ষিণবঙ্গের সাথে ঢাকার দূরত্ব অর্ধেকে নামিয়ে এনেছে।`,
+        scenes: [
+          {
+            template: 'map_zoom',
+            title: 'পদ্মা সেতু: ৬.১৫ কিমি',
+            caption: 'মাওয়া থেকে জাজিরা পর্যন্ত ৬.১৫ কিমি দীর্ঘ বাংলাদেশের স্বপ্নসেতু।',
+            labelA: 'মাওয়া (মুন্সিগঞ্জ)',
+            labelB: 'জাজিরা (শরীয়তপুর)',
+            metricA: '6.15 KM',
+            metricB: 'পদ্মা নদী',
+            duration: 4.5,
+            color: '#10b981'
+          },
+          {
+            template: 'depth_cross',
+            title: '১২০ মিটার গভীর পাইলিং',
+            caption: 'বিশ্বের অন্যতম খরস্রোতা নদীতে ১২০ মিটার মাটির নিচে বসানো হয়েছে স্টিলের পাইল।',
+            labelA: 'পদ্মা পাইল গভীরতা',
+            labelB: 'সাধারণ সেতু',
+            metricA: '120 M',
+            metricB: '45 M',
+            duration: 4.5,
+            color: '#38bdf8'
+          },
+          {
+            template: 'tbm_drill',
+            title: 'নরম পলিমাটি ও শক্তিশালী হ্যামার',
+            caption: 'পানির নিচে নরম কাদামাটি ভেদ করে ৪২টি পিয়ারের ভিত্তি তৈরি করা হয়।',
+            labelA: 'মোট পিয়ার',
+            labelB: 'স্প্যান সংখ্যা',
+            metricA: '42 PIERS',
+            metricB: '41 SPANS',
+            duration: 4.2,
+            color: '#f59e0b'
+          },
+          {
+            template: 'seismic_collapse',
+            title: 'ভূমিকম্প সহনীয় প্রযুক্তি',
+            caption: '৯ মাত্রার ভূমিকম্প সহনীয় বিশেষ ফ্রিকশন পেন্ডুলাম বেয়ারিং যুক্ত করা হয়েছে।',
+            labelA: 'ভূমিকম্প সহনশীলতা',
+            labelB: 'বেয়ারিং সুরক্ষা',
+            metricA: '9.0 MAG',
+            metricB: 'SAFE',
+            duration: 4.4,
+            color: '#a855f7'
+          },
+          {
+            template: 'verdict_card',
+            title: 'দক্ষিণবঙ্গের অর্থনৈতিক বিপ্লব',
+            caption: 'প্রায় ৩০ হাজার কোটি টাকার এই সেতু দেশের জিডিপি ১.২% বাড়িয়ে দিয়েছে।',
+            labelA: 'মোট ব্যয়',
+            labelB: 'সময় সাশ্রয়',
+            metricA: '৳30,193 Cr',
+            metricB: '50% FASTER',
+            duration: 4.2,
+            color: '#10b981'
+          }
+        ]
+      },
+      bering: {
+        script: `Russia and Alaska are separated by just 85 km across the icy Bering Strait.\nA mega tunnel connecting Asia and North America would stretch over 105 km beneath the sea.\nFreezing Arctic waters and -50°C winter storms destroy conventional bridge piers.\nBuilding thousands of kilometers of connecting rail across Siberia and Alaska pushes total costs past $100 Billion.`,
+        scenes: [
+          {
+            template: 'map_zoom',
+            title: 'ASIA TO AMERICA: 85 KM',
+            caption: 'Russia and Alaska sit just 85 km apart across the frozen Bering Strait.',
+            labelA: 'RUSSIA',
+            labelB: 'ALASKA (USA)',
+            metricA: '85 KM',
+            metricB: 'Bering Strait',
+            duration: 4.4,
+            color: '#38bdf8'
+          },
+          {
+            template: 'compare_bars',
+            title: '105 KM UNDERSEA TUNNEL',
+            caption: 'It would be twice the length of the 50.5 km Europe Channel Tunnel.',
+            labelA: 'Bering Tunnel',
+            labelB: 'Channel Tunnel',
+            metricA: '105 KM',
+            metricB: '50.5 KM',
+            duration: 4.2,
+            color: '#a855f7'
+          },
+          {
+            template: 'tbm_drill',
+            title: 'ARCTIC BEDROCK DRILLING',
+            caption: 'Twin rail tunnels would cut deep below moving sea ice and -50°C blizzards.',
+            labelA: 'Winter Temp',
+            labelB: 'Tunnel Depth',
+            metricA: '-50°C',
+            metricB: '55 M',
+            duration: 4.4,
+            color: '#f59e0b'
+          },
+          {
+            template: 'verdict_card',
+            title: '$100 BILLION MEGA-COST',
+            caption: 'Remote rail links across Siberia and Alaska make it the costliest link on Earth.',
+            labelA: 'Total Cost',
+            labelB: 'Status',
+            metricA: '$100B+',
+            metricB: 'PROPOSED',
+            duration: 4.0,
+            color: '#f43f5e'
+          }
+        ]
+      }
+    };
+
+    let state = {
+      aspect: '9:16',
+      scenes: JSON.parse(JSON.stringify(PRESETS.gibraltar.scenes)),
+      selectedSceneIdx: 0,
+      isPlaying: false,
+      currentTime: 0,
+      totalDuration: 26.5,
+      lastFrameTs: 0,
+      isRendering: false,
+      renderCancelled: false,
+      exportedBlob: null,
+      exportedUrl: null,
+      exportedFilename: 'MotionCraft_Video.mp4',
+      exportedMime: 'video/mp4'
+    };
+
+    const canvas = document.getElementById('motionCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // =========================================================
+    // 2. SMART SCRIPT PARSER (EN / BANGLA / BANGLISH)
+    // =========================================================
+    function generateFromScript() {
+      const raw = document.getElementById('scriptInput').value.trim();
+      if (!raw) {
+        showToast('Please paste a script first!');
+        return;
+      }
+
+      // Split into clean sentences/lines
+      let chunks = raw
+        .split(/\n+|(?<=[.!?।])\s+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 6);
+
+      if (chunks.length === 0) chunks = [raw];
+      if (chunks.length > 10) {
+        // Merge into up to 8 scenes so pacing stays snappy
+        const merged = [];
+        const per = Math.ceil(chunks.length / 8);
+        for (let i = 0; i < chunks.length; i += per) {
+          merged.push(chunks.slice(i, i + per).join(' '));
+        }
+        chunks = merged;
+      }
+
+      const templatesOrder = ['map_zoom', 'compare_bars', 'depth_cross', 'tbm_drill', 'seismic_collapse', 'verdict_card'];
+      const palette = ['#38bdf8', '#10b981', '#f59e0b', '#f43f5e', '#a855f7'];
+
+      const newScenes = chunks.map((text, idx) => {
+        const lower = text.toLowerCase();
+
+        // Detect best visual template from keywords
+        let template = templatesOrder[idx % templatesOrder.length];
+        if (/(earthquake|quake|seismic|tectonic|plate|collapse|fault|ভূমিকম্প|ভেঙে|ফাটল)/i.test(lower)) {
+          template = 'seismic_collapse';
+        } else if (/(drill|tunnel|boring|tbm|rock|clay|underground|পাইল|টানেল|ড্রিল|মাটির নিচে)/i.test(lower)) {
+          template = 'tbm_drill';
+        } else if (/(deep|depth|meter|ocean|sea|underwater|plunge|গভীর|পানি|সমুদ্র|নদী)/i.test(lower)) {
+          template = 'depth_cross';
+        } else if (/(billion|million|cost|money|dollar|economy|unfeasible|impossible|টাকা|ব্যয়|খরচ|অর্থ|কোটি)/i.test(lower)) {
+          template = 'verdict_card';
+        } else if (/(map|km|kilometer|mile|between|border|strait|bridge|spain|morocco|china|bangladesh|dhaka|russia|alaska|দূরত্ব|সেতু|সীমান্ত|দেশ)/i.test(lower) && idx === 0) {
+          template = 'map_zoom';
+        } else if (/(compare|longer|bigger|versus|vs|than|already|built|তুলনা|চেয়ে|বড়|দীর্ঘ)/i.test(lower)) {
+          template = 'compare_bars';
+        }
+
+        // Extract numeric metrics
+        const metricMatches = text.match(/([$৳€£]?\d+(?:[.,]\d+)?\s?(?:billion|million|trillion|cr|crore|km|kilometer|m|meter|bar|mag|%|°c|b|k|কিমি|মিটার|কোটি)?)/gi) || [];
+        const cleanMetrics = metricMatches.map(m => m.trim().toUpperCase()).filter(m => /\d/.test(m));
+
+        // Extract capitalized proper nouns or meaningful words for labels
+        const caps = (text.match(/\b[A-Z][a-zA-Z]{2,}\b/g) || [])
+          .filter(w => !['The','This','That','With','From','Into','When','Where','Why','Over','Under','There','They','Their','And','But','For','Because','However','Worse'].includes(w));
+
+        const uniqueCaps = [...new Set(caps)];
+        const labelA = uniqueCaps[0] || (template === 'depth_cross' ? 'Target Depth' : template === 'seismic_collapse' ? 'Plate A' : 'Point A');
+        const labelB = uniqueCaps[1] || (template === 'depth_cross' ? 'Reference' : template === 'seismic_collapse' ? 'Plate B' : 'Point B');
+
+        const metricA = cleanMetrics[0] || (template === 'depth_cross' ? '900 M' : template === 'verdict_card' ? '$40B+' : template === 'seismic_collapse' ? '8.2 MAG' : '14 KM');
+        const metricB = cleanMetrics[1] || (template === 'depth_cross' ? '75 M' : template === 'verdict_card' ? 'HIGH RISK' : 'DATA');
+
+        // Build punchy headline (max 4-5 words)
+        const words = text.replace(/["'“”]/g, '').split(/\s+/);
+        let headline = words.slice(0, Math.min(4, words.length)).join(' ').replace(/[,:;।.!?]+$/, '');
+        if (headline.length > 28) headline = headline.slice(0, 26) + '…';
+
+        // Accent color by template
+        let color = palette[idx % palette.length];
+        if (template === 'seismic_collapse' || template === 'verdict_card') color = '#f43f5e';
+        else if (template === 'tbm_drill') color = '#f59e0b';
+        else if (template === 'map_zoom' || template === 'depth_cross') color = '#38bdf8';
+        else if (template === 'compare_bars') color = '#10b981';
+
+        const wordCount = words.length;
+        const duration = Math.max(3.5, Math.min(6.5, Number((2.2 + wordCount * 0.16).toFixed(1))));
+
+        return {
+          template,
+          title: headline.toUpperCase(),
+          caption: text,
+          labelA,
+          labelB,
+          metricA,
+          metricB,
+          duration,
+          color
+        };
+      });
+
+      state.scenes = newScenes;
+      state.selectedSceneIdx = 0;
+      state.currentTime = 0;
+      recalcTotalDuration();
+      renderTimelineUI();
+      loadSceneIntoInspector(0);
+      renderCurrentFrame();
+      showToast(`Generated ${newScenes.length} motion graphics scenes!`);
+    }
+
+    function loadPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.getElementById('scriptInput').value = p.script;
+      state.scenes = JSON.parse(JSON.stringify(p.scenes));
+      state.selectedSceneIdx = 0;
+      state.currentTime = 0;
+      recalcTotalDuration();
+      renderTimelineUI();
+      loadSceneIntoInspector(0);
+      renderCurrentFrame();
+      showToast(`Loaded "${key}" preset`);
+    }
+
+    // =========================================================
+    // 3. ASPECT RATIO & TIMELINE MANAGEMENT
+    // =========================================================
+    function setAspect(ratio) {
+      state.aspect = ratio;
+      if (ratio === '9:16') {
+        canvas.width = 720;
+        canvas.height = 1280;
+        document.getElementById('btnRatio916').classList.add('active');
+        document.getElementById('btnRatio169').classList.remove('active');
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+        document.getElementById('btnRatio169').classList.add('active');
+        document.getElementById('btnRatio916').classList.remove('active');
+      }
+      renderCurrentFrame();
+    }
+
+    function recalcTotalDuration() {
+      state.totalDuration = state.scenes.reduce((acc, s) => acc + Math.max(2, Number(s.duration) || 4), 0);
+      updateTimecodeUI();
+    }
+
+    function getSceneAtTime(t) {
+      let elapsed = 0;
+      for (let i = 0; i < state.scenes.length; i++) {
+        const dur = Math.max(2, Number(state.scenes[i].duration) || 4);
+        if (t < elapsed + dur || i === state.scenes.length - 1) {
+          const localTime = Math.max(0, Math.min(dur, t - elapsed));
+          return { index: i, scene: state.scenes[i], localTime, progress: Math.min(1, localTime / dur) };
+        }
+        elapsed += dur;
+      }
+      return { index: 0, scene: state.scenes[0], localTime: 0, progress: 0 };
+    }
+
+    function getSceneStartTime(idx) {
+      let t = 0;
+      for (let i = 0; i < idx; i++) t += Math.max(2, Number(state.scenes[i].duration) || 4);
+      return t;
+    }
+
+    const TEMPLATE_NAMES = {
+      map_zoom: '3D Satellite Map',
+      compare_bars: 'Scale Comparison',
+      depth_cross: 'Underwater Depth',
+      tbm_drill: 'TBM Rock Drill',
+      seismic_collapse: 'Seismic Collapse',
+      verdict_card: 'Cost & Verdict'
+    };
+
+    function renderTimelineUI() {
+      const strip = document.getElementById('timelineStrip');
+      strip.innerHTML = '';
+      state.scenes.forEach((sc, i) => {
+        const div = document.createElement('div');
+        div.className = 'scene-pill' + (i === state.selectedSceneIdx ? ' active' : '');
+        div.onclick = () => {
+          state.selectedSceneIdx = i;
+          state.currentTime = getSceneStartTime(i) + 0.01;
+          loadSceneIntoInspector(i);
+          renderTimelineUI();
+          renderCurrentFrame();
+        };
+        div.innerHTML = `
+          <div class="scene-pill-top">
+            <span>Scene ${i + 1}</span>
+            <span>${Number(sc.duration).toFixed(1)}s</span>
+          </div>
+          <div class="scene-pill-title">${escapeHtml(sc.title)}</div>
+          <div class="scene-pill-type">${TEMPLATE_NAMES[sc.template] || sc.template}</div>
+        `;
+        strip.appendChild(div);
+      });
+    }
+
+    function loadSceneIntoInspector(idx) {
+      const sc = state.scenes[idx];
+      if (!sc) return;
+      document.getElementById('editTemplate').value = sc.template;
+      document.getElementById('editTitle').value = sc.title;
+      document.getElementById('editCaption').value = sc.caption;
+      document.getElementById('editLabelA').value = sc.labelA;
+      document.getElementById('editLabelB').value = sc.labelB;
+      document.getElementById('editMetricA').value = sc.metricA;
+      document.getElementById('editMetricB').value = sc.metricB;
+      document.getElementById('editDuration').value = sc.duration;
+      document.getElementById('editColor').value = sc.color;
+    }
+
+    function updateSelectedScene() {
+      const sc = state.scenes[state.selectedSceneIdx];
+      if (!sc) return;
+      sc.template = document.getElementById('editTemplate').value;
+      sc.title = document.getElementById('editTitle').value;
+      sc.caption = document.getElementById('editCaption').value;
+      sc.labelA = document.getElementById('editLabelA').value;
+      sc.labelB = document.getElementById('editLabelB').value;
+      sc.metricA = document.getElementById('editMetricA').value;
+      sc.metricB = document.getElementById('editMetricB').value;
+      sc.duration = Math.max(2, Number(document.getElementById('editDuration').value) || 4);
+      sc.color = document.getElementById('editColor').value;
+      recalcTotalDuration();
+      renderTimelineUI();
+      renderCurrentFrame();
+    }
+
+    function addNewScene() {
+      state.scenes.push({
+        template: 'compare_bars',
+        title: 'NEW KEY INSIGHT',
+        caption: 'Add your custom motion graphics narration here.',
+        labelA: 'Metric A',
+        labelB: 'Metric B',
+        metricA: '100 KM',
+        metricB: '25 KM',
+        duration: 4.0,
+        color: '#38bdf8'
+      });
+      state.selectedSceneIdx = state.scenes.length - 1;
+      recalcTotalDuration();
+      renderTimelineUI();
+      loadSceneIntoInspector(state.selectedSceneIdx);
+      state.currentTime = getSceneStartTime(state.selectedSceneIdx);
+      renderCurrentFrame();
+    }
+
+    function deleteSelectedScene() {
+      if (state.scenes.length <= 1) {
+        showToast('At least 1 scene is required.');
+        return;
+      }
+      state.scenes.splice(state.selectedSceneIdx, 1);
+      state.selectedSceneIdx = Math.max(0, state.selectedSceneIdx - 1);
+      state.currentTime = getSceneStartTime(state.selectedSceneIdx);
+      recalcTotalDuration();
+      renderTimelineUI();
+      loadSceneIntoInspector(state.selectedSceneIdx);
+      renderCurrentFrame();
+    }
+
+    // =========================================================
+    // 4. PLAYBACK LOOP
+    // =========================================================
+    function togglePlay() {
+      if (state.isRendering) return;
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('btnPlay').textContent = state.isPlaying ? '⏸ Pause' : '▶ Play';
+      if (state.isPlaying) {
+        if (state.currentTime >= state.totalDuration - 0.05) state.currentTime = 0;
+        state.lastFrameTs = performance.now();
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function restartVideo() {
+      if (state.isRendering) return;
+      state.currentTime = 0;
+      if (!state.isPlaying) {
+        state.isPlaying = true;
+        document.getElementById('btnPlay').textContent = '⏸ Pause';
+        state.lastFrameTs = performance.now();
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function scrubTo(val) {
+      if (state.isRendering) return;
+      state.currentTime = (Number(val) / 1000) * state.totalDuration;
+      renderCurrentFrame();
+    }
+
+    function tick(now) {
+      if (!state.isPlaying || state.isRendering) return;
+      const dt = Math.min(0.05, (now - state.lastFrameTs) / 1000);
+      state.lastFrameTs = now;
+      state.currentTime += dt;
+
+      if (state.currentTime >= state.totalDuration) {
+        state.currentTime = 0;
+      }
+
+      renderCurrentFrame();
+      requestAnimationFrame(tick);
+    }
+
+    function updateTimecodeUI() {
+      const fmt = s => {
+        const m = Math.floor(s / 60);
+        const rem = (s % 60).toFixed(1).padStart(4, '0');
+        return `${String(m).padStart(2, '0')}:${rem}`;
+      };
+      document.getElementById('timecode').textContent = `${fmt(state.currentTime)} / ${fmt(state.totalDuration)}`;
+      document.getElementById('scrubber').value = Math.round((state.currentTime / Math.max(0.1, state.totalDuration)) * 1000);
+      const cur = getSceneAtTime(state.currentTime);
+      document.getElementById('activeSceneInfo').textContent = `Scene ${cur.index + 1} / ${state.scenes.length} • ${TEMPLATE_NAMES[cur.scene.template]}`;
+    }
+
+    // =========================================================
+    // 5. HIGH-CRAFT 60FPS MOTION GRAPHICS RENDERING ENGINE
+    // =========================================================
+    const easeOutCubic = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+    const easeOutExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * Math.max(0, x));
+    const easeInOutQuad = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const n = parseInt(clean, 16);
+      const r = (n >> 16) & 255;
+      const g = (n >> 8) & 255;
+      const b = n & 255;
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function drawRoundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(text, maxWidth, font) {
+      ctx.font = font;
+      const words = text.split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(test).width > maxWidth && cur) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function renderFrameAtTime(t) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const isPortrait = H > W;
+      const { index, scene, localTime, progress } = getSceneAtTime(t);
+
+      // Keep timeline selection synced during playback
+      if (state.isPlaying && index !== state.selectedSceneIdx) {
+        state.selectedSceneIdx = index;
+        renderTimelineUI();
+        loadSceneIntoInspector(index);
+      }
+
+      // Smooth fade transition between scenes
+      const fadeIn = Math.min(1, localTime / 0.35);
+      const fadeOut = Math.min(1, (scene.duration - localTime) / 0.3);
+      const sceneAlpha = Math.max(0, Math.min(fadeIn, fadeOut));
+
+      // Background dark studio gradient + subtle grid
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.38, 20, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      bgGrad.addColorStop(0, '#0f1b34');
+      bgGrad.addColorStop(0.55, '#070d1c');
+      bgGrad.addColorStop(1, '#02040a');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Animated subtle technical coordinate grid
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
+      ctx.lineWidth = 1;
+      const gridStep = isPortrait ? 48 : 56;
+      const drift = (t * 14) % gridStep;
+      for (let x = -gridStep; x < W + gridStep; x += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(x + drift * 0.3, 0);
+        ctx.lineTo(x + drift * 0.3, H);
+        ctx.stroke();
+      }
+      for (let y = -gridStep; y < H + gridStep; y += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + drift * 0.2);
+        ctx.lineTo(W, y + drift * 0.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Main visual area
+      ctx.save();
+      ctx.globalAlpha = sceneAlpha;
+
+      const stageTop = isPortrait ? H * 0.16 : H * 0.19;
+      const stageBottom = isPortrait ? H * 0.74 : H * 0.75;
+      const stageH = stageBottom - stageTop;
+
+      switch (scene.template) {
+        case 'map_zoom':
+          drawMapZoomScene(W, H, stageTop, stageH, scene, progress, t, isPortrait);
+          break;
+        case 'compare_bars':
+          drawCompareBarsScene(W, H, stageTop, stageH, scene, progress, t, isPortrait);
+          break;
+        case 'depth_cross':
+          drawDepthCrossScene(W, H, stageTop, stageH, scene, progress, t, isPortrait);
+          break;
+        case 'tbm_drill':
+          drawTbmDrillScene(W, H, stageTop, stageH, scene, progress, t, isPortrait);
+          break;
+        case 'seismic_collapse':
+          drawSeismicCollapseScene(W, H, stageTop, stageH, scene, progress, t, isPortrait);
+          break;
+        case 'verdict_card':
+        default:
+          drawVerdictCardScene(W, H, stageTop, stageH, scene, progress, t, isPortrait);
+          break;
+      }
+
+      // Top HUD: Scene badge & animated title
+      drawTopHeader(W, H, scene, index, progress, isPortrait);
+
+      // Bottom Kinetic Subtitles
+      if (document.getElementById('toggleSubs').checked) {
+        drawKineticSubtitles(W, H, scene, progress, isPortrait);
+      }
+
+      ctx.restore();
+
+      // Bottom overall progress hairline
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(0, H - 5, W, 5);
+      ctx.fillStyle = scene.color;
+      ctx.fillRect(0, H - 5, W * (t / Math.max(0.1, state.totalDuration)), 5);
+
+      // Subtle cinematic vignette
+      const vig = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.32, W/2, H/2, Math.max(W,H)*0.75);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.42)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawTopHeader(W, H, scene, idx, p, isPortrait) {
+      const enter = easeOutCubic(Math.min(1, p / 0.22));
+      const yOffset = (1 - enter) * -28;
+      ctx.save();
+      ctx.translate(0, yOffset);
+
+      // Scene pill badge
+      const pillW = isPortrait ? 170 : 190;
+      const pillH = 30;
+      const px = (W - pillW) / 2;
+      const py = isPortrait ? 44 : 26;
+      drawRoundRect(px, py, pillW, pillH, 15);
+      ctx.fillStyle = hexToRgba(scene.color, 0.16);
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(scene.color, 0.55);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = scene.color;
+      ctx.font = `800 ${isPortrait ? 13 : 13}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`CHAPTER 0${idx + 1} • MOTION ANALYSIS`, W / 2, py + pillH / 2 + 1);
+
+      // Main Headline
+      const titleSize = isPortrait ? 42 : 46;
+      ctx.font = `900 ${titleSize}px system-ui, "Noto Sans Bengali", sans-serif`;
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = hexToRgba(scene.color, 0.45);
+      ctx.shadowBlur = 22;
+      const titleLines = wrapText(scene.title, W * 0.86, ctx.font).slice(0, 2);
+      titleLines.forEach((line, li) => {
+        ctx.fillText(line, W / 2, py + 62 + li * (titleSize + 6));
+      });
+      ctx.shadowBlur = 0;
+      ctx.restore();
+    }
+
+    function drawKineticSubtitles(W, H, scene, p, isPortrait) {
+      const fontSize = isPortrait ? 27 : 26;
+      const font = `800 ${fontSize}px system-ui, "Noto Sans Bengali", sans-serif`;
+      const maxW = W * 0.84;
+      const lines = wrapText(scene.caption, maxW, font).slice(0, 3);
+      const lineH = fontSize * 1.38;
+      const boxH = lines.length * lineH + 28;
+      const boxW = Math.min(W * 0.9, Math.max(...lines.map(l => ctx.measureText(l).width)) + 48);
+      const bx = (W - boxW) / 2;
+      const by = H - boxH - (isPortrait ? 78 : 34);
+
+      drawRoundRect(bx, by, boxW, boxH, 16);
+      ctx.fillStyle = 'rgba(5, 9, 18, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(scene.color, 0.42);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Progressive word highlight
+      const allWords = scene.caption.split(/\s+/);
+      const activeWordIdx = Math.floor(p * allWords.length * 1.05);
+      let globalWord = 0;
+
+      ctx.font = font;
+      ctx.textBaseline = 'middle';
+      lines.forEach((line, li) => {
+        const lineWords = line.split(/\s+/);
+        const totalLineW = ctx.measureText(line).width;
+        let curX = W / 2 - totalLineW / 2;
+        const curY = by + 22 + li * lineH + lineH * 0.35;
+
+        lineWords.forEach((w, wi) => {
+          const isActive = globalWord === activeWordIdx;
+          const isSpoken = globalWord < activeWordIdx;
+          ctx.fillStyle = isActive ? scene.color : isSpoken ? '#ffffff' : '#94a3b8';
+          ctx.textAlign = 'left';
+          if (isActive) {
+            ctx.shadowColor = hexToRgba(scene.color, 0.7);
+            ctx.shadowBlur = 14;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+          ctx.fillText(w, curX, curY);
+          curX += ctx.measureText(w + ' ').width;
+          globalWord++;
+        });
+      });
+      ctx.shadowBlur = 0;
+    }
+
+    // --- TEMPLATE 1: 3D SATELLITE MAP ZOOM & DISTANCE ARC ---
+    function drawMapZoomScene(W, H, top, sh, scene, p, t, isPortrait) {
+      const zoom = 0.85 + easeOutCubic(Math.min(1, p * 1.15)) * 0.25;
+      const cx = W / 2;
+      const cy = top + sh * 0.5;
+
+      ctx.save();
+      ctx.beginPath();
+      drawRoundRect(W * 0.06, top + 16, W * 0.88, sh - 26, 22);
+      ctx.clip();
+
+      // Deep ocean bathymetry background
+      const seaGrad = ctx.createRadialGradient(cx, cy, 30, cx, cy, W * 0.65);
+      seaGrad.addColorStop(0, '#0a2947');
+      seaGrad.addColorStop(0.6, '#071a30');
+      seaGrad.addColorStop(1, '#040d1a');
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, top, W, sh);
+
+      ctx.translate(cx, cy);
+      ctx.scale(zoom, zoom);
+
+      // Bathymetric contour rings
+      for (let r = 90; r < 520; r += 65) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.35, r * 0.72, -0.12, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Stylized Top Landmass (e.g., Europe / Spain / Point A)
+      ctx.beginPath();
+      ctx.moveTo(-420, -340);
+      ctx.lineTo(420, -340);
+      ctx.lineTo(420, -105);
+      ctx.bezierCurveTo(210, -70, 95, -95, 10, -52);
+      ctx.bezierCurveTo(-90, -25, -210, -88, -420, -68);
+      ctx.closePath();
+      const landGradA = ctx.createLinearGradient(0, -300, 0, -35);
+      landGradA.addColorStop(0, '#1e293b');
+      landGradA.addColorStop(1, '#334155');
+      ctx.fillStyle = landGradA;
+      ctx.fill();
+      ctx.strokeStyle = hexToRgba(scene.color, 0.85);
+      ctx.lineWidth = 3;
+      ctx.shadowColor = scene.color;
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Stylized Bottom Landmass (e.g., Africa / Morocco / Point B)
+      ctx.beginPath();
+      ctx.moveTo(-420, 340);
+      ctx.lineTo(420, 340);
+      ctx.lineTo(420, 82);
+      ctx.bezierCurveTo(230, 62, 110, 96, -15, 58);
+      ctx.bezierCurveTo(-130, 38, -230, 102, -420, 80);
+      ctx.closePath();
+      const landGradB = ctx.createLinearGradient(0, 50, 0, 310);
+      landGradB.addColorStop(0, '#3b2f26');
+      landGradB.addColorStop(1, '#1f1b18');
+      ctx.fillStyle = landGradB;
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Point A & B beacons
+      const ax = -12, ay = -56;
+      const bx = -8, by = 60;
+
+      // Animated measuring arc / bridge line
+      const lineP = easeOutExpo(Math.max(0, (p - 0.12) / 0.5));
+      if (lineP > 0) {
+        ctx.save();
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -t * 36;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax + (bx - ax) * lineP, ay + (by - ay) * lineP);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = scene.color;
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Radar pulse rings on A and B
+      const pulse = (t * 1.4) % 1;
+      [[ax, ay, scene.color, scene.labelA, -125], [bx, by, '#f59e0b', scene.labelB, 130]].forEach(([px, py, col, lbl, ly]) => {
+        ctx.beginPath();
+        ctx.arc(px, py, 8 + pulse * 36, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(col, 1 - pulse);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Country label tag
+        ctx.font = '900 26px system-ui, "Noto Sans Bengali", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 12;
+        ctx.fillText(lbl, 0, ly);
+        ctx.shadowBlur = 0;
+      });
+
+      // Center floating Distance Callout Card
+      const cardScale = easeOutCubic(Math.max(0, (p - 0.25) / 0.3));
+      if (cardScale > 0) {
+        ctx.save();
+        ctx.translate(105, 0);
+        ctx.scale(cardScale, cardScale);
+        drawRoundRect(-92, -44, 184, 88, 16);
+        ctx.fillStyle = 'rgba(7, 12, 24, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = scene.color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = scene.color;
+        ctx.font = '900 34px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(scene.metricA, 0, -4);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 14px system-ui, sans-serif';
+        ctx.fillText(scene.metricB, 0, 24);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Frame border
+      drawRoundRect(W * 0.06, top + 16, W * 0.88, sh - 26, 22);
+      ctx.strokeStyle = hexToRgba(scene.color, 0.35);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // --- TEMPLATE 2: COMPARISON SCALE & BENCHMARK BARS ---
+    function drawCompareBarsScene(W, H, top, sh, scene, p, t, isPortrait) {
+      const padX = W * 0.1;
+      const boxW = W * 0.8;
+      const centerY = top + sh * 0.5;
+      const anim = easeOutExpo(Math.min(1, p / 0.55));
+
+      const numA = parseFloat(String(scene.metricA).replace(/[^0-9.]/g, '')) || 50.5;
+      const numB = parseFloat(String(scene.metricB).replace(/[^0-9.]/g, '')) || 14;
+      const maxVal = Math.max(numA, numB, 1);
+
+      const items = [
+        { label: scene.labelA, metric: scene.metricA, ratio: numA / maxVal, col: scene.color, y: centerY - (isPortrait ? 115 : 85) },
+        { label: scene.labelB, metric: scene.metricB, ratio: numB / maxVal, col: '#f59e0b', y: centerY + (isPortrait ? 45 : 35) }
+      ];
+
+      items.forEach((it, idx) => {
+        const barH = isPortrait ? 64 : 56;
+        // Label
+        ctx.font = `800 ${isPortrait ? 24 : 22}px system-ui, "Noto Sans Bengali", sans-serif`;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'left';
+        ctx.fillText(it.label, padX, it.y - 16);
+
+        // Background bar track
+        drawRoundRect(padX, it.y, boxW, barH, 14);
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Animated filled bar
+        const fillW = Math.max(24, boxW * it.ratio * anim);
+        const grad = ctx.createLinearGradient(padX, it.y, padX + fillW, it.y);
+        grad.addColorStop(0, hexToRgba(it.col, 0.75));
+        grad.addColorStop(1, it.col);
+        drawRoundRect(padX, it.y, fillW, barH, 14);
+        ctx.fillStyle = grad;
+        ctx.shadowColor = hexToRgba(it.col, 0.45);
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Animated value badge
+        ctx.font = `900 ${isPortrait ? 28 : 26}px system-ui, sans-serif`;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'right';
+        ctx.fillText(it.metric, padX + boxW - 14, it.y - 14);
+      });
+
+      // Multiplier callout badge
+      const ratioMult = (Math.max(numA, numB) / Math.max(0.1, Math.min(numA, numB))).toFixed(1);
+      const badgeEnter = easeOutCubic(Math.max(0, (p - 0.4) / 0.3));
+      if (badgeEnter > 0) {
+        ctx.save();
+        ctx.translate(W / 2, top + sh - (isPortrait ? 75 : 42));
+        ctx.scale(badgeEnter, badgeEnter);
+        drawRoundRect(-175, -30, 350, 60, 30);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = scene.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 22px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${ratioMult}× SCALE DIFFERENCE`, 0, 2);
+        ctx.restore();
+      }
+    }
+
+    // --- TEMPLATE 3: UNDERWATER DEPTH CROSS-SECTION (900M vs 75M) ---
+    function drawDepthCrossScene(W, H, top, sh, scene, p, t, isPortrait) {
+      const boxX = W * 0.06;
+      const boxY = top + 16;
+      const boxW = W * 0.88;
+      const boxH = sh - 26;
+      const seaSurfaceY = boxY + boxH * 0.22;
+
+      ctx.save();
+      drawRoundRect(boxX, boxY, boxW, boxH, 22);
+      ctx.clip();
+
+      // Sky
+      ctx.fillStyle = '#0c182c';
+      ctx.fillRect(boxX, boxY, boxW, seaSurfaceY - boxY);
+
+      // Animated Ocean Water Gradient
+      const waterGrad = ctx.createLinearGradient(0, seaSurfaceY, 0, boxY + boxH);
+      waterGrad.addColorStop(0, '#0284c7');
+      waterGrad.addColorStop(0.35, '#073b66');
+      waterGrad.addColorStop(1, '#020c1a');
+      ctx.fillStyle = waterGrad;
+      ctx.beginPath();
+      ctx.moveTo(boxX, seaSurfaceY);
+      for (let x = boxX; x <= boxX + boxW; x += 18) {
+        const wave = Math.sin(x * 0.025 + t * 4.2) * 5;
+        ctx.lineTo(x, seaSurfaceY + wave);
+      }
+      ctx.lineTo(boxX + boxW, boxY + boxH);
+      ctx.lineTo(boxX, boxY + boxH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tiny silhouette bridge/ship on surface for scale
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(boxX + boxW * 0.18, seaSurfaceY - 14, boxW * 0.64, 5);
+      ctx.fillRect(boxX + boxW * 0.32, seaSurfaceY - 36, 6, 26);
+      ctx.fillRect(boxX + boxW * 0.68, seaSurfaceY - 36, 6, 26);
+
+      // Left Column: Shallow reference (75m)
+      const colBDepth = boxH * 0.14 * easeOutExpo(Math.min(1, p / 0.45));
+      const colBX = boxX + boxW * 0.26;
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(colBX, seaSurfaceY);
+      ctx.lineTo(colBX, seaSurfaceY + colBDepth);
+      ctx.stroke();
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(colBX, seaSurfaceY + colBDepth, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '800 22px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(scene.metricB, colBX, seaSurfaceY + colBDepth + 32);
+      ctx.font = '700 15px system-ui, "Noto Sans Bengali", sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(scene.labelB, colBX, seaSurfaceY + colBDepth + 54);
+
+      // Right Column: Deep plunge (900m)
+      const colADepth = boxH * 0.66 * easeOutExpo(Math.max(0, (p - 0.15) / 0.55));
+      const colAX = boxX + boxW * 0.68;
+
+      // Glowing vertical laser measure line
+      ctx.save();
+      ctx.strokeStyle = scene.color;
+      ctx.lineWidth = 5;
+      ctx.shadowColor = scene.color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(colAX, seaSurfaceY);
+      ctx.lineTo(colAX, seaSurfaceY + colADepth);
+      ctx.stroke();
+      ctx.restore();
+
+      // Depth ticks
+      for (let d = 1; d <= 5; d++) {
+        const ty = seaSurfaceY + (boxH * 0.66) * (d / 5);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(colAX - 36, ty);
+        ctx.lineTo(colAX + 36, ty);
+        ctx.stroke();
+      }
+
+      // Bottom seabed rock layer
+      ctx.fillStyle = '#1e1b18';
+      ctx.beginPath();
+      ctx.moveTo(boxX, boxY + boxH);
+      ctx.lineTo(boxX, seaSurfaceY + boxH * 0.19);
+      ctx.bezierCurveTo(boxX + boxW * 0.42, seaSurfaceY + boxH * 0.2, boxX + boxW * 0.46, seaSurfaceY + boxH * 0.68, colAX, seaSurfaceY + boxH * 0.68);
+      ctx.lineTo(boxX + boxW, seaSurfaceY + boxH * 0.66);
+      ctx.lineTo(boxX + boxW, boxY + boxH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Metric A Callout at bottom
+      if (colADepth > 30) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 38px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = scene.color;
+        ctx.shadowBlur = 16;
+        ctx.fillText(scene.metricA, colAX, seaSurfaceY + colADepth - 18);
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '700 16px system-ui, "Noto Sans Bengali", sans-serif';
+        ctx.fillText(scene.labelA, colAX, seaSurfaceY + colADepth + 28);
+      }
+
+      // Rising ocean bubbles
+      for (let i = 0; i < 14; i++) {
+        const bx = boxX + ((i * 73) % boxW);
+        const by = seaSurfaceY + boxH * 0.7 - ((t * 45 + i * 55) % (boxH * 0.65));
+        ctx.beginPath();
+        ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.28)';
+        ctx.fill();
+      }
+
+      ctx.restore();
+      drawRoundRect(boxX, boxY, boxW, boxH, 22);
+      ctx.strokeStyle = hexToRgba(scene.color, 0.38);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // --- TEMPLATE 4: SEABED TBM ROCK DRILLING ---
+    function drawTbmDrillScene(W, H, top, sh, scene, p, t, isPortrait) {
+      const boxX = W * 0.06;
+      const boxY = top + 16;
+      const boxW = W * 0.88;
+      const boxH = sh - 26;
+
+      ctx.save();
+      drawRoundRect(boxX, boxY, boxW, boxH, 22);
+      ctx.clip();
+
+      // Top water pressure zone
+      const waterH = boxH * 0.34;
+      const wGrad = ctx.createLinearGradient(0, boxY, 0, boxY + waterH);
+      wGrad.addColorStop(0, '#0369a1');
+      wGrad.addColorStop(1, '#082f49');
+      ctx.fillStyle = wGrad;
+      ctx.fillRect(boxX, boxY, boxW, waterH);
+
+      // Downward water pressure arrows
+      const arrowShift = (t * 48) % 36;
+      for (let i = 0; i < 5; i++) {
+        const ax = boxX + boxW * (0.16 + i * 0.17);
+        const ay = boxY + 26 + arrowShift;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax, ay + 34);
+        ctx.lineTo(ax - 8, ay + 24);
+        ctx.moveTo(ax, ay + 34);
+        ctx.lineTo(ax + 8, ay + 24);
+        ctx.stroke();
+      }
+
+      // Geological rock & clay strata
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(boxX, boxY + waterH, boxW, boxH - waterH);
+      ctx.fillStyle = '#3f2e21';
+      ctx.fillRect(boxX, boxY + waterH + 34, boxW, boxH * 0.26);
+
+      // Tunnel cavity & TBM Machine
+      const tunnelY = boxY + waterH + boxH * 0.34;
+      const tunnelH = isPortrait ? 92 : 82;
+      const drillX = boxX + 40 + easeInOutQuad(Math.min(1, p * 0.95)) * (boxW * 0.62);
+
+      // Excavated lined tunnel
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(boxX, tunnelY - tunnelH / 2, drillX - boxX, tunnelH);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(boxX, tunnelY - tunnelH / 2, drillX - boxX, tunnelH);
+
+      // TBM cylindrical body
+      const bodyW = 128;
+      const bodyX = Math.max(boxX, drillX - bodyW);
+      drawRoundRect(bodyX, tunnelY - tunnelH * 0.42, bodyW, tunnelH * 0.84, 8);
+      ctx.fillStyle = '#eab308';
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(bodyX + 18, tunnelY - 10, bodyW - 44, 20);
+
+      // Spinning cutterhead
+      ctx.save();
+      ctx.translate(drillX + 6, tunnelY);
+      const vib = Math.sin(t * 55) * 2.5;
+      ctx.translate(vib, 0);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(-6, -tunnelH * 0.46, 16, tunnelH * 0.92);
+      // Sparks & rock debris
+      for (let s = 0; s < 10; s++) {
+        const ang = (t * 8 + s * 0.7) % (Math.PI * 2);
+        const dist = 10 + ((t * 90 + s * 17) % 42);
+        ctx.fillStyle = s % 2 === 0 ? '#fbbf24' : '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(10 + Math.cos(ang) * dist * 0.6, Math.sin(ang) * dist, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // HUD telemetry badges
+      const hudY = boxY + boxH - 86;
+      [[boxX + boxW * 0.27, scene.labelA, scene.metricA, '#38bdf8'], [boxX + boxW * 0.73, scene.labelB, scene.metricB, '#f43f5e']].forEach(([hx, lbl, val, col]) => {
+        drawRoundRect(hx - 110, hudY, 220, 68, 12);
+        ctx.fillStyle = 'rgba(7, 11, 22, 0.88)';
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.font = '900 24px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(val, hx, hudY + 30);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 13px system-ui, "Noto Sans Bengali", sans-serif';
+        ctx.fillText(lbl, hx, hudY + 54);
+      });
+
+      ctx.restore();
+      drawRoundRect(boxX, boxY, boxW, boxH, 22);
+      ctx.strokeStyle = hexToRgba(scene.color, 0.4);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // --- TEMPLATE 5: SEISMIC FAULT & BRIDGE COLLAPSE ---
+    function drawSeismicCollapseScene(W, H, top, sh, scene, p, t, isPortrait) {
+      const boxX = W * 0.06;
+      const boxY = top + 16;
+      const boxW = W * 0.88;
+      const boxH = sh - 26;
+      const cx = W / 2;
+
+      const quakeStart = 0.28;
+      const quakeIntensity = p > quakeStart ? Math.sin((p - quakeStart) * 85) * 9 * (1 - (p - quakeStart) * 0.5) : 0;
+      const collapseP = easeOutCubic(Math.max(0, (p - 0.36) / 0.48));
+
+      ctx.save();
+      drawRoundRect(boxX, boxY, boxW, boxH, 22);
+      ctx.clip();
+      ctx.translate(quakeIntensity, quakeIntensity * 0.5);
+
+      // Dark dramatic sky
+      const sky = ctx.createLinearGradient(0, boxY, 0, boxY + boxH);
+      sky.addColorStop(0, '#1a0b16');
+      sky.addColorStop(0.55, '#0b1324');
+      sky.addColorStop(1, '#1c1014');
+      ctx.fillStyle = sky;
+      ctx.fillRect(boxX - 20, boxY - 20, boxW + 40, boxH + 40);
+
+      // Bridge Deck & Towers (splits & tilts on collapseP)
+      const bridgeY = boxY + boxH * 0.38;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 6;
+
+      // Left half of bridge
+      ctx.save();
+      ctx.translate(boxX + boxW * 0.14, bridgeY);
+      ctx.rotate(collapseP * 0.24);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 0, boxW * 0.35, 10);
+      // Left tower
+      ctx.fillRect(boxW * 0.12, -85, 12, 165);
+      ctx.restore();
+
+      // Right half of bridge
+      ctx.save();
+      ctx.translate(boxX + boxW * 0.86, bridgeY);
+      ctx.rotate(-collapseP * 0.28);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-boxW * 0.35, 0, boxW * 0.35, 10);
+      // Right tower
+      ctx.fillRect(-boxW * 0.12 - 12, -85, 12, 165);
+      ctx.restore();
+
+      // Tectonic Plates colliding below
+      const plateY = boxY + boxH * 0.68;
+      const push = easeOutCubic(Math.min(1, p / 0.45)) * 22;
+
+      // Left plate
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(boxX - 20, plateY, boxW * 0.5 + push, boxH * 0.35);
+      // Right plate
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(cx + 12 - push, plateY + 10, boxW * 0.52, boxH * 0.35);
+
+      // Glowing red fault crack + shockwaves
+      ctx.save();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 5;
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.moveTo(cx, plateY - 12);
+      ctx.lineTo(cx - 12, plateY + 35);
+      ctx.lineTo(cx + 14, plateY + 85);
+      ctx.lineTo(cx - 8, plateY + 145);
+      ctx.stroke();
+
+      // Expanding seismic shockwave rings
+      for (let r = 0; r < 3; r++) {
+        const waveP = ((t * 1.3 + r * 0.33) % 1);
+        ctx.beginPath();
+        ctx.arc(cx, plateY + 20, 20 + waveP * 240, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba('#f43f5e', (1 - waveP) * 0.85);
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Labels
+      ctx.font = '800 18px system-ui, "Noto Sans Bengali", sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.fillText(scene.labelA + ' →', boxX + 26, plateY + 52);
+      ctx.textAlign = 'right';
+      ctx.fillText('← ' + scene.labelB, boxX + boxW - 26, plateY + 52);
+
+      // Alert Badge
+      drawRoundRect(cx - 120, boxY + 26, 240, 62, 14);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 26px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`⚠ ${scene.metricA}`, cx, boxY + 56);
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.fillStyle = '#fda4af';
+      ctx.fillText(scene.metricB, cx, boxY + 76);
+
+      ctx.restore();
+      drawRoundRect(boxX, boxY, boxW, boxH, 22);
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // --- TEMPLATE 6: ECONOMIC COST & VERDICT CARD ---
+    function drawVerdictCardScene(W, H, top, sh, scene, p, t, isPortrait) {
+      const cx = W / 2;
+      const cy = top + sh * 0.5;
+      const scale = easeOutCubic(Math.min(1, p / 0.35));
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      const cardW = isPortrait ? W * 0.82 : W * 0.68;
+      const cardH = isPortrait ? sh * 0.66 : sh * 0.72;
+
+      drawRoundRect(-cardW / 2, -cardH / 2, cardW, cardH, 26);
+      const grad = ctx.createLinearGradient(-cardW/2, -cardH/2, cardW/2, cardH/2);
+      grad.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
+      grad.addColorStop(1, 'rgba(30, 20, 38, 0.96)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = scene.color;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = hexToRgba(scene.color, 0.45);
+      ctx.shadowBlur = 28;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Primary Hero Stat
+      ctx.fillStyle = scene.color;
+      ctx.font = `900 ${isPortrait ? 72 : 68}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(scene.metricA, 0, -cardH * 0.08);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `700 ${isPortrait ? 22 : 20}px system-ui, "Noto Sans Bengali", sans-serif`;
+      ctx.fillText(scene.labelA.toUpperCase(), 0, cardH * 0.08);
+
+      // Divider
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-cardW * 0.36, cardH * 0.17);
+      ctx.lineTo(cardW * 0.36, cardH * 0.17);
+      ctx.stroke();
+
+      // Secondary Verdict Stamp
+      const stampP = easeOutCubic(Math.max(0, (p - 0.32) / 0.25));
+      if (stampP > 0) {
+        ctx.save();
+        ctx.translate(0, cardH * 0.32);
+        ctx.scale(1.25 - stampP * 0.25, 1.25 - stampP * 0.25);
+        drawRoundRect(-140, -28, 280, 56, 12);
+        ctx.fillStyle = hexToRgba(scene.color, 0.2);
+        ctx.fill();
+        ctx.strokeStyle = scene.color;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 24px system-ui, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${scene.labelB}: ${scene.metricB}`, 0, 2);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function renderCurrentFrame() {
+      renderFrameAtTime(state.currentTime);
+      updateTimecodeUI();
+    }
+
+    // =========================================================
+    // 6. MP4-PRIORITY VIDEO RENDERER & EXPORT MODAL
+    // =========================================================
+    function pickSupportedMimeType() {
+      const candidates = [
+        { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264)' },
+        { mime: 'video/mp4;codecs=avc1', ext: 'mp4', label: 'MP4 (H.264)' },
+        { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
+        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm', label: 'WebM (VP9)' },
+        { mime: 'video/webm;codecs=vp8,opus', ext: 'webm', label: 'WebM (VP8)' },
+        { mime: 'video/webm', ext: 'webm', label: 'WebM' }
+      ];
+      if (typeof MediaRecorder === 'undefined') return null;
+      for (const c of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        } catch (e) {}
+      }
+      return { mime: '', ext: 'webm', label: 'WebM' };
+    }
+
+    function createSubtleAmbientAudioStream() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        const actx = new AudioCtx();
+        const dest = actx.createMediaStreamDestination();
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 65; // deep subtle cinematic drone
+        gain.gain.value = 0.035;
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start();
+        return { actx, stream: dest.stream, stop: () => { try { osc.stop(); actx.close(); } catch(e){} } };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function startVideoRender() {
+      if (state.isRendering) return;
+
+      const format = pickSupportedMimeType();
+      if (!format) {
+        showToast('MediaRecorder not supported here. Use Clean Fullscreen mode!');
+        return;
+      }
+
+      // Stop normal playback
+      state.isPlaying = false;
+      document.getElementById('btnPlay').textContent = '▶ Play';
+      state.isRendering = true;
+      state.renderCancelled = false;
+
+      const overlay = document.getElementById('renderOverlay');
+      const fill = document.getElementById('renderProgressFill');
+      const pctEl = document.getElementById('renderPercent');
+      const statusEl = document.getElementById('renderStatus');
+      overlay.classList.add('active');
+      fill.style.width = '0%';
+      pctEl.textContent = '0%';
+      statusEl.textContent = `Initializing ${format.label} 30fps encoder...`;
+
+      let audioRig = null;
+      let recorder = null;
+      const chunks = [];
+
+      try {
+        const videoStream = canvas.captureStream(30);
+        const tracks = [...videoStream.getVideoTracks()];
+
+        if (document.getElementById('toggleAudio').checked) {
+          audioRig = createSubtleAmbientAudioStream();
+          if (audioRig) {
+            tracks.push(...audioRig.stream.getAudioTracks());
+          }
+        }
+
+        const combinedStream = new MediaStream(tracks);
+        const options = { videoBitsPerSecond: 4500000 };
+        if (format.mime) options.mimeType = format.mime;
+
+        recorder = new MediaRecorder(combinedStream, options);
+        recorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const stoppedPromise = new Promise(resolve => {
+          recorder.onstop = resolve;
+        });
+
+        recorder.start(250);
+
+        const totalDur = state.totalDuration;
+        const startReal = performance.now();
+
+        await new Promise(resolve => {
+          function renderStep(now) {
+            if (state.renderCancelled) {
+              resolve();
+              return;
+            }
+            const elapsed = (now - startReal) / 1000;
+            const clamped = Math.min(totalDur, elapsed);
+            state.currentTime = clamped;
+            renderFrameAtTime(clamped);
+
+            const pct = Math.min(100, Math.round((clamped / totalDur) * 100));
+            const cur = getSceneAtTime(clamped);
+            fill.style.width = pct + '%';
+            pctEl.textContent = `${pct}% (${clamped.toFixed(1)}s / ${totalDur.toFixed(1)}s)`;
+            statusEl.textContent = `Recording Scene ${cur.index + 1}/${state.scenes.length}: ${cur.scene.title}`;
+
+            if (elapsed < totalDur) {
+              requestAnimationFrame(renderStep);
+            } else {
+              resolve();
+            }
+          }
+          requestAnimationFrame(renderStep);
+        });
+
+        if (recorder.state !== 'inactive') recorder.stop();
+        await stoppedPromise;
+        if (audioRig) audioRig.stop();
+
+        overlay.classList.remove('active');
+        state.isRendering = false;
+
+        if (state.renderCancelled) {
+          showToast('Render cancelled');
+          return;
+        }
+
+        const mimeFinal = format.mime ? format.mime.split(';')[0] : 'video/webm';
+        const blob = new Blob(chunks, { type: mimeFinal });
+
+        if (!blob || blob.size === 0) {
+          showToast('Render failed (empty video). Try opening this HTML file directly in Chrome!');
+          return;
+        }
+
+        if (state.exportedUrl) URL.revokeObjectURL(state.exportedUrl);
+        state.exportedBlob = blob;
+        state.exportedUrl = URL.createObjectURL(blob);
+        state.exportedMime = mimeFinal;
+        state.exportedFilename = `MotionCraft_${state.aspect.replace(':','x')}_${Date.now()}.${format.ext}`;
+
+        openExportModal(blob, format.label);
+      } catch (err) {
+        console.error(err);
+        if (audioRig) audioRig.stop();
+        overlay.classList.remove('active');
+        state.isRendering = false;
+        showToast('Render error: ' + err.message);
+      }
+    }
+
+    function cancelRender() {
+      state.renderCancelled = true;
+    }
+
+    function openExportModal(blob, fmtLabel) {
+      const preview = document.getElementById('exportPreview');
+      preview.src = state.exportedUrl;
+      preview.load();
+
+      const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+      document.getElementById('metaSize').textContent = `${sizeMB} MB`;
+      document.getElementById('metaRes').textContent = `${canvas.width}×${canvas.height}`;
+      document.getElementById('metaFmt').textContent = fmtLabel;
+
+      const dl = document.getElementById('directDownloadLink');
+      dl.href = state.exportedUrl;
+      dl.download = state.exportedFilename;
+
+      document.getElementById('exportModal').classList.add('open');
+      showToast(`Video ready (${sizeMB} MB)!`);
+    }
+
+    function closeExportModal() {
+      const preview = document.getElementById('exportPreview');
+      preview.pause();
+      document.getElementById('exportModal').classList.remove('open');
+    }
+
+    async function shareOrSaveMobile() {
+      if (!state.exportedBlob) return;
+      try {
+        const file = new File([state.exportedBlob], state.exportedFilename, { type: state.exportedMime });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'MotionCraft AI Video',
+            text: 'Created with MotionCraft AI Studio'
+          });
+          showToast('Shared / Saved successfully!');
+          return;
+        }
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+      // Fallback: trigger download click
+      document.getElementById('directDownloadLink').click();
+      showToast('Downloading to device storage...');
+    }
+
+    function openExportInNewTab() {
+      if (!state.exportedUrl) return;
+      window.open(state.exportedUrl, '_blank');
+    }
+
+    // =========================================================
+    // 7. CLEAN FULLSCREEN MODE
+    // =========================================================
+    function enterCleanFullscreen() {
+      document.body.classList.add('clean-fs');
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      restartVideo();
+    }
+
+    function exitCleanFullscreen() {
+      document.body.classList.remove('clean-fs');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove('clean-fs');
+      }
+    });
+
+    // =========================================================
+    // 8. UTILITIES & INIT
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    // Boot
+    document.getElementById('scriptInput').value = PRESETS.gibraltar.script;
+    recalcTotalDuration();
+    renderTimelineUI();
+    loadSceneIntoInspector(0);
+    renderCurrentFrame();
+  </script>
+</body>
+</html>
